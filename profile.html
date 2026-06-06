@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Worker Dashboard</title>
+    <!-- Footer Credit Tag -->
+<div class="developer-credit">This website made by Dilipan</div>
+
+<style>
+    .developer-credit {
+        position: fixed;
+        bottom: 12px;
+        right: 15px;
+        font-size: 12px;
+        color: #777777; /* Subtle text color so it doesn't distract from forms */
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        background-color: rgba(255, 255, 255, 0.7); /* Translucent background */
+        padding: 5px 10px;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        z-index: 9999; /* Ensures it stays on top of the background gradients */
+        pointer-events: none; /* Allows clicks to pass through if it covers a form field */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+</style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+
+            /* High performance moving background matching your previous update */
+            background-color: #e5e0db;
+            background-image: 
+                radial-gradient(at 20% 20%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 80% 40%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 40% 80%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 90% 10%, #e5e0db 0px, transparent 50%);
+            background-size: 200% 200%;
+            background-attachment: fixed;
+            animation: smoothWave 20s ease infinite;
+        }
+
+        @keyframes smoothWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* MAIN DASHBOARD CONTAINER */
+        .main-dashboard {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        h2 { color: #333333; font-size: 24px; }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+
+        .logout-btn { background-color: #e74c3c; color: white; }
+        .logout-btn:hover { background-color: #c0392b; }
+
+        .edit-toggle-btn { background-color: #4a90e2; color: white; }
+        .edit-toggle-btn:hover { background-color: #357abd; }
+
+        /* LIST OF HIRING CLIENT CARDS */
+        .client-card {
+            background: #f6fff8;
+            border: 1px solid #e2f0e5;
+            border-left: 5px solid #2ecc71;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 15px;
+        }
+        .client-card h4 { color: #2c3e50; margin-bottom: 6px; font-size: 18px; }
+        .client-card p { color: #555; line-height: 1.5; margin-bottom: 4px; }
+        .no-requests { color: #999; text-align: center; font-style: italic; padding: 40px 0; }
+
+        /* POPUP MODAL BACKGROUND OVERLAY */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-card {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 6px; color: #444444; font-size: 14px; font-weight: 600; }
+        .input-group input, .input-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none; }
+        .input-group input:focus, .input-group textarea:focus { border-color: #2ecc71; }
+        .input-group textarea { height: 80px; resize: vertical; }
+
+        .modal-footer-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-btn { width: 100%; padding: 12px; background-color: #2ecc71; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .save-btn:hover { background-color: #27ae60; }
+
+        .close-btn { width: 100%; padding: 12px; background-color: #f1f2f6; color: #57606f; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .close-btn:hover { background-color: #dfe4ea; }
+
+        .delete-btn { width: 100%; padding: 12px; background-color: transparent; color: #e74c3c; border: 2px solid #e74c3c; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: 15px; }
+        .delete-btn:hover { background-color: #e74c3c; color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- MAIN INTERFACE: Displays ONLY your Hired List alerts initially -->
+    <div class="main-dashboard">
+        <div class="header">
+            <h2>Client Hiring Alerts</h2>
+            <div class="btn-group">
+                <button class="action-btn edit-toggle-btn" id="openEditModalBtn">⚙️ Edit Profile</button>
+                <a href="first.html" class="action-btn logout-btn" id="logoutBtn">Log Out</a>
+            </div>
+        </div>
+        <p style="font-size: 14px; color: #666; margin-bottom: 20px;">Welcome back! Below are the clients who have hired you and are waiting to get in touch:</p>
+        
+        <div id="clientRequestsList">
+            <!-- Client requests display dynamically here -->
+        </div>
+    </div>
+
+    <!-- POPUP MODAL: Form opens only when worker clicks "Edit Profile" -->
+    <div class="modal-overlay" id="editProfileModal">
+        <div class="modal-card">
+            <div class="header">
+                <h2>Manage Profile Details</h2>
+            </div>
+            
+            <form id="profileForm">
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profName" disabled style="background-color: #f5f5f5; color: #888;">
+                </div>
+                <div class="input-group">
+                    <label for="profSkills">Skills / Profession</label>
+                    <input type="text" id="profSkills" required>
+                </div>
+                <div class="input-group">
+                    <label for="profPhone">Phone Number</label>
+                    <input type="tel" id="profPhone" required>
+                </div>
+                <div class="input-group">
+                    <label for="profExperience">Years of Experience</label>
+                    <input type="text" id="profExperience" required>
+                </div>
+                <div class="input-group">
+                    <label for="profRate">Hourly / Service Rate</label>
+                    <input type="text" id="profRate" required>
+                </div>
+                <div class="input-group">
+                    <label for="profTiming">Available Timings</label>
+                    <input type="text" id="profTiming" required>
+                </div>
+                <div class="input-group">
+                    <label for="profAbout">About Me / Bio Description</label>
+                    <textarea id="profAbout" required></textarea>
+                </div>
+
+                <div class="modal-footer-buttons">
+                    <button type="submit" class="save-btn">Save Updates</button>
+                    <button type="button" class="close-btn" id="closeEditModalBtn">Cancel & Close</button>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid #eee; margin-top: 25px;">
+                <!-- DELETE ACCOUNT TRIGGER BUTTON -->
+                <button type="button" class="delete-btn" id="deleteAccountBtn">Delete My Account Permanently</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const activeEmail = localStorage.getItem('loggedInUserEmail');
+
+        if (!activeEmail) {
+            window.location.href = "first.html";
+        }
+
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const currentUser = users.find(u => u.email === activeEmail);
+
+        if (currentUser) {
+            // Populate hidden form data parameters internally so they are ready
+            document.getElementById('profName').value = currentUser.name;
+            if(currentUser.workerDetails) {
+                document.getElementById('profSkills').value = currentUser.workerDetails.skills || '';
+                document.getElementById('profPhone').value = currentUser.workerDetails.phone || '';
+                document.getElementById('profAbout').value = currentUser.workerDetails.about || '';
+                document.getElementById('profExperience').value = currentUser.workerDetails.experience || '';
+                document.getElementById('profRate').value = currentUser.workerDetails.rate || '';
+                document.getElementById('profTiming').value = currentUser.workerDetails.timing || '';
+            }
+
+            // RENDER THE HIRED REQUESTS ON MAIN VIEW
+            const clientRequestsList = document.getElementById('clientRequestsList');
+            const requests = currentUser.hiredRequests || [];
+
+            if (requests.length === 0) {
+                clientRequestsList.innerHTML = `<div class="no-requests">No clients have hired you yet. Your schedule is open!</div>`;
+            } else {
+                requests.forEach(req => {
+                    const reqCard = document.createElement('div');
+                    reqCard.className = 'client-card';
+                    reqCard.innerHTML = `
+                        <h4>👤 Client Name: ${req.clientName}</h4>
+                        <p>✉️ <strong>Email Address:</strong> ${req.clientEmail}</p>
+                        <p>📞 <strong>Phone Contact:</strong> ${req.clientPhone}</p>
+                    `;
+                    clientRequestsList.appendChild(reqCard);
+                });
+            }
+        }
+
+        // MODAL INTERACTION CONTROLLERS
+        const editProfileModal = document.getElementById('editProfileModal');
+        const openEditModalBtn = document.getElementById('openEditModalBtn');
+        const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+
+        openEditModalBtn.addEventListener('click', () => editProfileModal.classList.add('active'));
+        closeEditModalBtn.addEventListener('click', () => editProfileModal.classList.remove('active'));
+
+        // Form profile updates execution logic
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userIndex = users.findIndex(u => u.email === activeEmail);
+            if(userIndex !== -1) {
+                users[userIndex].workerDetails = {
+                    skills: document.getElementById('profSkills').value,
+                    phone: document.getElementById('profPhone').value,
+                    about: document.getElementById('profAbout').value,
+                    experience: document.getElementById('profExperience').value,
+                    rate: document.getElementById('profRate').value,
+                    timing: document.getElementById('profTiming').value
+                };
+                localStorage.setItem('users', JSON.stringify(users));
+                alert("Your profile details have been successfully modified!");
+                editProfileModal.classList.remove('active');
+                window.location.reload(); // Reload to show fresh content
+            }
+        });
+
+        // Account permanent removal implementation engine
+        document.getElementById('deleteAccountBtn').addEventListener('click', function() {
+            if (confirm("Warning! Are you completely sure you want to permanently delete your profile database profile record? This cannot be reversed.")) {
+                const updatedUsers = users.filter(u => u.email !== activeEmail);
+                localStorage.setItem('users', JSON.stringify(updatedUsers));
+                localStorage.removeItem('loggedInUserEmail');
+                window.location.href = "index.html";
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('loggedInUserEmail');
+        });
+    </script>
+</body>
+</html>

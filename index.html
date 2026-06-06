@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome</title>
+    <!-- Footer Credit Tag -->
+<div class="developer-credit">This website made by Dilipan</div>
+
+<style>
+    .developer-credit {
+        position: fixed;
+        bottom: 12px;
+        right: 15px;
+        font-size: 12px;
+        color: #777777; /* Subtle text color so it doesn't distract from forms */
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        background-color: rgba(255, 255, 255, 0.7); /* Translucent background */
+        padding: 5px 10px;
+        border-radius: 4px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        z-index: 9999; /* Ensures it stays on top of the background gradients */
+        pointer-events: none; /* Allows clicks to pass through if it covers a form field */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+</style>
+    <style>
+        /* Reset basic styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    
+    /* Base cream color from your image */
+    background-color: #e5e0db;
+    
+    /* Hardware-accelerated CSS fluid gradient mesh */
+    background-image: 
+        radial-gradient(at 20% 20%, #ffffff 0px, transparent 50%),
+        radial-gradient(at 80% 40%, #ffffff 0px, transparent 50%),
+        radial-gradient(at 40% 80%, #ffffff 0px, transparent 50%),
+        radial-gradient(at 90% 10%, #e5e0db 0px, transparent 50%);
+    background-size: 200% 200%;
+    
+    /* Smooth, lag-free live motion */
+    animation: smoothWave 15s ease infinite;
+}
+
+/* This animation uses native GPU shifting, which eliminates the lag */
+@keyframes smoothWave {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+        /* Text container holding the brand letters */
+        .brand-text {
+            font-size: 48px;
+            font-weight: 800;
+            color: #000000;
+            letter-spacing: 6px;
+            display: flex;
+            overflow: hidden; /* Hides letters while they slide up */
+        }
+
+        /* Individual letter styling */
+        .brand-text span {
+            display: inline-block;
+            transform: translateY(110%);
+            animation: revealLetter 1s cubic-bezier(0.77, 0, 0.175, 1) forwards;
+            text-shadow: 0 0 20px rgba(74, 144, 226, 0);
+        }
+
+        /* Stagger delays for each letter so they cascade one by one */
+        .brand-text span:nth-child(1) { animation-delay: 0.1s; }
+        .brand-text span:nth-child(2) { animation-delay: 0.2s; }
+        .brand-text span:nth-child(3) { animation-delay: 0.3s; }
+        .brand-text span:nth-child(4) { animation-delay: 0.4s; }
+        .brand-text span:nth-child(5) { animation-delay: 0.5s; }
+        .brand-text span:nth-child(6) { animation-delay: 0.6s; }
+        .brand-text span:nth-child(7) { animation-delay: 0.7s; }
+        .brand-text span:nth-child(8) { animation-delay: 0.8s; }
+        .brand-text span:nth-child(9) { animation-delay: 0.9s; }
+
+        /* Keyframe to slide up and give a subtle glow */
+        @keyframes revealLetter {
+            0% {
+                transform: translateY(110%);
+                text-shadow: 0 0 20px rgba(74, 144, 226, 0);
+            }
+            70% {
+                text-shadow: 0 0 20px rgba(74, 144, 226, 0.8);
+            }
+            100% {
+                transform: translateY(0);
+                text-shadow: 0 0 10px rgba(74, 144, 226, 0.3);
+            }
+        }
+
+        /* Optional page fade-out effect before redirecting */
+        body.fade-out {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand-text">
+        <span>W</span>
+        <span>O</span>
+        <span>R</span>
+        <span>K</span>
+        <span>E</span>
+        <span>R</span>
+        <span>S</span>
+        
+        
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            // Wait 2.5 seconds for the text animation to fully complete
+            setTimeout(() => {
+                // Add a smooth fade-out class to the body
+                document.body.classList.add('fade-out');
+                
+                // Redirect to your login page half a second later
+                setTimeout(() => {
+                    window.location.href = "first.html";
+                }, 500);
+                
+            }, 2500);
+        });
+    </script>

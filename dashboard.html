@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Worker List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            
+            /* High-performance background mesh */
+            background-color: #e5e0db;
+            background-image: 
+                radial-gradient(at 20% 20%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 80% 40%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 40% 80%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 90% 10%, #e5e0db 0px, transparent 50%);
+            background-size: 200% 200%;
+            background-attachment: fixed;
+            animation: smoothWave 20s ease infinite;
+        }
+
+        @keyframes smoothWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .dashboard-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            z-index: 1;
+            margin-bottom: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h2 { color: #333333; font-size: 26px; }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .logout-btn { background-color: #e74c3c; color: white; }
+        .logout-btn:hover { background-color: #c0392b; }
+
+        /* NEW: Switch Role Button Style */
+        .switch-btn { background-color: #3498db; color: white; }
+        .switch-btn:hover { background-color: #2980b9; }
+
+        .worker-list {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .worker-card {
+            background: #f9f9f9;
+            border: 1px solid #eef0f2;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #4a90e2;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .worker-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .worker-card.hired-status {
+            border-left-color: #2ecc71;
+            background-color: #f4fff6;
+        }
+
+        .worker-card h3 { color: #2c3e50; margin-bottom: 5px; font-size: 18px; }
+
+        .skills-tag {
+            display: inline-block;
+            background-color: #e8f4fd;
+            color: #4a90e2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .worker-card.hired-status .skills-tag {
+            background-color: #e8fcf0;
+            color: #2ecc71;
+        }
+
+        .card-action-bar {
+            margin-top: 15px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .change-worker-btn {
+            background-color: #fff0f0;
+            color: #e74c3c;
+            border: 1px solid #f9d5d5;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .change-worker-btn:hover {
+            background-color: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .no-workers { text-align: center; color: #999; padding: 40px 0; font-style: italic; }
+
+        /* MODAL POPUP */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-card {
+            background-color: #ffffff; width: 90%; max-width: 500px; padding: 30px; border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+        .modal-card h2 { margin-bottom: 5px; color: #2c3e50; }
+        .detail-row { margin: 14px 0; font-size: 15px; color: #444; line-height: 1.4; }
+        .detail-row strong { color: #666; display: inline-block; width: 120px; }
+
+        .modal-actions { display: flex; gap: 12px; margin-top: 25px; }
+        .modal-btn { flex: 1; padding: 12px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-align: center; }
+        
+        .select-btn { background-color: #2ecc71; color: white; }
+        .select-btn:hover { background-color: #27ae60; }
+        
+        .close-btn { background-color: #f1f2f6; color: #57606f; }
+        .close-btn:hover { background-color: #dfe4ea; }
+
+        .modal-change-btn { background-color: #e74c3c; color: white; }
+        .modal-change-btn:hover { background-color: #c0392b; }
+
+        .hidden { display: none !important; }
+
+        /* FIXED SIGNATURE FOOTER */
+        .developer-credit {
+            position: fixed; bottom: 12px; right: 15px; font-size: 12px; color: #777777;
+            font-weight: 600; letter-spacing: 0.5px; background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <h2>Available Workers</h2>
+            <div class="btn-group">
+                <!-- NEW: SWITCH TO WORKER PROFILE ACTION BUTTON -->
+                <button class="nav-btn switch-btn" id="switchToWorkerBtn">💼 Become a Worker</button>
+                <a href="first.html" class="nav-btn logout-btn" id="logoutBtn">Log Out</a>
+            </div>
+        </div>
+
+        <p style="font-size: 13px; color: #888; margin-bottom: 15px;">💡 Click a worker profile to see detailed data attributes. Green highlighted items indicate workers you have selected.</p>
+
+        <div class="worker-list" id="workersDisplayList">
+            <!-- Cards list array render loads here -->
+        </div>
+    </div>
+
+    <!-- DETAILS POPUP MODAL OVERLAY -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-card">
+            <h2 id="modalName">Worker Name</h2>
+            <div class="skills-tag" id="modalSkills">Profession</div>
+            <hr style="border:0; border-top:1px solid #eee; margin-bottom:10px;">
+            
+            <div class="detail-row"><strong>Experience:</strong> <span id="modalExp">N/A</span></div>
+            <div class="detail-row"><strong>Service Rate:</strong> <span id="modalRate">N/A</span></div>
+            <div class="detail-row"><strong>Availability:</strong> <span id="modalTiming">N/A</span></div>
+            <div class="detail-row"><strong>Contact Phone:</strong> <span id="modalPhone">N/A</span></div>
+            
+            <div class="detail-row" style="margin-top:15px;">
+                <p style="font-weight:600; color:#666; margin-bottom:5px;">About Work:</p>
+                <p id="modalAbout" style="background:#f9f9f9; padding:12px; border-radius:6px; color:#555; font-size:14px;"></p>
+            </div>
+
+            <div class="modal-actions">
+                <button class="modal-btn close-btn" id="closeModalBtn">Close Window</button>
+                <button class="modal-btn select-btn" id="confirmHireBtn">Hire Worker</button>
+                <button class="modal-btn modal-change-btn hidden" id="modalChangeWorkerBtn">Change Worker / Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Developer branding signature element -->
+    <div class="developer-credit">This website made by Dilipan</div>
+
+    <script>
+        const clientEmail = localStorage.getItem('loggedInUserEmail');
+        if (!clientEmail) { window.location.href = "first.html"; }
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('loggedInUserEmail');
+        });
+
+        const workersDisplayList = document.getElementById('workersDisplayList');
+        const detailModal = document.getElementById('detailModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const confirmHireBtn = document.getElementById('confirmHireBtn');
+        const modalChangeWorkerBtn = document.getElementById('modalChangeWorkerBtn');
+        const switchToWorkerBtn = document.getElementById('switchToWorkerBtn');
+
+        const modalName = document.getElementById('modalName');
+        const modalSkills = document.getElementById('modalSkills');
+        const modalExp = document.getElementById('modalExp');
+        const modalRate = document.getElementById('modalRate');
+        const modalTiming = document.getElementById('modalTiming');
+        const modalPhone = document.getElementById('modalPhone');
+        const modalAbout = document.getElementById('modalAbout');
+
+        let currentActiveWorkerEmail = null;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        function renderDashboard() {
+            workersDisplayList.innerHTML = '';
+            const registeredWorkers = users.filter(u => u.role === 'Worker' && u.workerDetails);
+
+            if (registeredWorkers.length === 0) {
+                workersDisplayList.innerHTML = `<div class="no-workers">No workers registered on the platform yet.</div>`;
+                return;
+            }
+
+            registeredWorkers.forEach(worker => {
+                const card = document.createElement('div');
+                card.className = 'worker-card';
+                
+                const isHiredByMe = worker.hiredRequests && worker.hiredRequests.some(r => r.clientEmail === clientEmail);
+                
+                if (isHiredByMe) {
+                    card.classList.add('hired-status');
+                }
+
+                card.innerHTML = `
+                    <h3>${worker.name}</h3>
+                    <div class="skills-tag">${worker.workerDetails.skills}</div>
+                    <p style="color:#777; font-size:13px;">⭐ Experience: ${worker.workerDetails.experience || 'Not specified'}</p>
+                    ${isHiredByMe ? `
+                        <div class="card-action-bar">
+                            <button class="change-worker-btn" data-email="${worker.email}">❌ Change Worker / Cancel Hire</button>
+                        </div>
+                    ` : ''}
+                `;
+                
+                card.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('change-worker-btn')) return;
+
+                    currentActiveWorkerEmail = worker.email;
+                    modalName.innerText = worker.name;
+                    modalSkills.innerText = worker.workerDetails.skills;
+                    modalExp.innerText = worker.workerDetails.experience || 'Not filled';
+                    modalRate.innerText = worker.workerDetails.rate || 'Not filled';
+                    modalTiming.innerText = worker.workerDetails.timing || 'Not filled';
+                    modalPhone.innerText = worker.workerDetails.phone;
+                    modalAbout.innerText = worker.workerDetails.about;
+
+                    if (isHiredByMe) {
+                        confirmHireBtn.classList.add('hidden');
+                        modalChangeWorkerBtn.classList.remove('hidden');
+                    } else {
+                        confirmHireBtn.classList.remove('hidden');
+                        modalChangeWorkerBtn.classList.add('hidden');
+                    }
+
+                    detailModal.classList.add('active');
+                });
+
+                workersDisplayList.appendChild(card);
+            });
+
+            document.querySelectorAll('.change-worker-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const workerEmail = this.getAttribute('data-email');
+                    changeWorkerSelection(workerEmail);
+                });
+            });
+        }
+
+        function changeWorkerSelection(workerEmail) {
+            if (confirm("Are you sure you want to change this worker? This will remove your booking records from their workspace dashboard.")) {
+                const workerIndex = users.findIndex(u => u.email === workerEmail);
+                
+                if (workerIndex !== -1 && users[workerIndex].hiredRequests) {
+                    users[workerIndex].hiredRequests = users[workerIndex].hiredRequests.filter(r => r.clientEmail !== clientEmail);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    
+                    detailModal.classList.remove('active');
+                    renderDashboard();
+                }
+            }
+        }
+
+        modalChangeWorkerBtn.addEventListener('click', () => {
+            if (currentActiveWorkerEmail) {
+                changeWorkerSelection(currentActiveWorkerEmail);
+            }
+        });
+
+        confirmHireBtn.addEventListener('click', () => {
+            const clientData = users.find(u => u.email === clientEmail);
+            const targetWorker = users.find(u => u.email === currentActiveWorkerEmail);
+
+            if (targetWorker) {
+                targetWorker.hiredRequests = targetWorker.hiredRequests || [];
+                
+                const clientPayload = {
+                    clientName: clientData.name,
+                    clientEmail: clientEmail,
+                    clientPhone: (clientData.bio && clientData.bio.phone) ? clientData.bio.phone : "Not provided"
+                };
+
+                targetWorker.hiredRequests.push(clientPayload);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                alert(`Success! You have hired ${modalName.innerText}.`);
+                detailModal.classList.remove('active');
+                renderDashboard();
+            }
+        });
+
+        // NEW LOGIC: SWITCH CURRENT ACCOUNT FROM CLIENT TO WORKER
+        switchToWorkerBtn.addEventListener('click', () => {
+            if (confirm("Would you like to switch your account track to a Worker profile? You will be routed to fill out your professional skills profile details.")) {
+                const clientIndex = users.findIndex(u => u.email === clientEmail);
+                
+                if (clientIndex !== -1) {
+                    // Update their role profile configuration parameters
+                    users[clientIndex].role = 'Worker';
+                    localStorage.setItem('users', JSON.stringify(users));
+                    
+                    // Transfer variables to setup pipeline and clear temporary parameters
+                    localStorage.setItem('currentUserEmail', clientEmail);
+                    localStorage.removeItem('loggedInUserEmail');
+                    
+                    // Route to bio-data wizard setup form
+                    window.location.href = "biodata.html";
+                }
+            }
+        });
+
+        closeModalBtn.addEventListener('click', () => detailModal.classList.remove('active'));
+        detailModal.addEventListener('click', (e) => { if (e.target === detailModal) detailModal.classList.remove('active'); });
+
+        renderDashboard();
+    </script>
+</body>
+</html>

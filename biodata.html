@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio Data Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* High-performance non-laggy background */
+            background-color: #e5e0db;
+            background-image: 
+                radial-gradient(at 20% 20%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 80% 40%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 40% 80%, #ffffff 0px, transparent 50%),
+                radial-gradient(at 90% 10%, #e5e0db 0px, transparent 50%);
+            background-size: 200% 200%;
+            animation: smoothWave 20s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes smoothWave {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 { margin-bottom: 8px; color: #333333; font-size: 28px; }
+        p { color: #666666; font-size: 14px; margin-bottom: 24px; }
+
+        .input-group { margin-bottom: 16px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 6px; color: #444444; font-size: 14px; font-weight: 600; }
+        .input-group input, .input-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; outline: none; }
+        .input-group textarea { resize: vertical; height: 80px; }
+
+        .radio-group { display: flex; gap: 20px; margin-top: 8px; margin-bottom: 8px; }
+        .radio-option { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; color: #333; }
+        .radio-option input { width: auto; cursor: pointer; }
+
+        .hidden { display: none !important; }
+
+        .submit-btn {
+            width: 100%; padding: 12px; color: white; border: none; border-radius: 6px;
+            font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 10px;
+        }
+        .submit-btn { background-color: #3498db; }
+        .submit-btn:hover { background-color: #2980b9; }
+
+        .developer-credit {
+            position: fixed; bottom: 12px; right: 15px; font-size: 12px; color: #777777;
+            font-weight: 600; letter-spacing: 0.5px; background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px 10px; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- STEP 1: Track Selection Card Question -->
+        <div id="roleSelectionSection">
+            <h2>Identify Your Account</h2>
+            <p>Please select your profile track to continue setup.</p>
+            
+            <div class="input-group">
+                <div class="radio-group">
+                    <label class="radio-option">
+                        <input type="radio" name="userRole" value="Client"> Client (Looking for Services)
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="userRole" value="Worker"> Worker (Offering Services)
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2A: Worker Form -->
+        <form id="workerForm" class="hidden">
+            <h2>Worker Details</h2>
+            <p>Tell clients about your professional skills.</p>
+
+            <div class="input-group">
+                <label for="skills">Skills / Profession</label>
+                <input type="text" id="skills" placeholder="e.g. Web Developer, Electrician" required>
+            </div>
+            <div class="input-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" placeholder="Enter your mobile number" required>
+            </div>
+            <div class="input-group">
+                <label for="experience">Years of Experience</label>
+                <input type="text" id="experience" placeholder="e.g. 3 Years" required>
+            </div>
+            <div class="input-group">
+                <label for="rate">Service Rate</label>
+                <input type="text" id="rate" placeholder="e.g. $25/hr" required>
+            </div>
+            <div class="input-group">
+                <label for="timing">Availability Timings</label>
+                <input type="text" id="timing" placeholder="e.g. 9 AM - 5 PM" required>
+            </div>
+            <div class="input-group">
+                <label for="about">About Me / Bio</label>
+                <textarea id="about" placeholder="Describe your experience..." required></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn">Complete Worker Setup</button>
+        </form>
+
+        <!-- NEW STEP 2B: Client Intake Form (To gather Client's Contact Phone) -->
+        <form id="clientForm" class="hidden">
+            <h2>Client Details</h2>
+            <p>Please provide your contact information so workers can reach you when hired.</p>
+
+            <div class="input-group">
+                <label for="clientPhone">Your Phone Number</label>
+                <input type="tel" id="clientPhone" placeholder="Enter your contact number" required>
+            </div>
+
+            <button type="submit" class="submit-btn">Complete Client Setup</button>
+        </form>
+    </div>
+
+    <div class="developer-credit">This website made by Dilipan</div>
+
+    <script>
+        const targetEmail = localStorage.getItem('currentUserEmail');
+        
+        if (!targetEmail) {
+            alert("Access denied. Please sign up first.");
+            window.location.href = "signup.html";
+        }
+
+        const roleRadios = document.querySelectorAll('input[name="userRole"]');
+        const roleSelectionSection = document.getElementById('roleSelectionSection');
+        const workerForm = document.getElementById('workerForm');
+        const clientForm = document.getElementById('clientForm');
+
+        roleRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                const selectedRole = this.value;
+                const users = JSON.parse(localStorage.getItem('users')) || [];
+                const userIndex = users.findIndex(user => user.email === targetEmail);
+
+                if (userIndex === -1) {
+                    window.location.href = "signup.html";
+                    return;
+                }
+
+                users[userIndex].role = selectedRole;
+                localStorage.setItem('users', JSON.stringify(users));
+
+                // Route UI forms cleanly based on tracking role selection decisions
+                if (selectedRole === 'Worker') {
+                    roleSelectionSection.classList.add('hidden');
+                    workerForm.classList.remove('hidden');
+                    clientForm.classList.add('hidden');
+                } 
+                else if (selectedRole === 'Client') {
+                    roleSelectionSection.classList.add('hidden');
+                    workerForm.classList.add('hidden');
+                    clientForm.classList.remove('hidden'); // Show Client info intake form 
+                }
+            });
+        });
+
+        // Worker Submit Handler
+        workerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const userIndex = users.findIndex(user => user.email === targetEmail);
+
+            if (userIndex !== -1) {
+                users[userIndex].workerDetails = {
+                    skills: document.getElementById('skills').value,
+                    phone: document.getElementById('phone').value,
+                    experience: document.getElementById('experience').value,
+                    rate: document.getElementById('rate').value,
+                    timing: document.getElementById('timing').value,
+                    about: document.getElementById('about').value
+                };
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('loggedInUserEmail', targetEmail);
+                localStorage.removeItem('currentUserEmail');
+                window.location.href = "profile.html";
+            }
+        });
+
+        // NEW: Client Submit Handler to save their contact parameters
+        clientForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const userIndex = users.findIndex(user => user.email === targetEmail);
+
+            if (userIndex !== -1) {
+                // Initialize bio object structure to record phone details securely
+                users[userIndex].bio = {
+                    phone: document.getElementById('clientPhone').value
+                };
+                localStorage.setItem('users', JSON.stringify(users));
+                localStorage.setItem('loggedInUserEmail', targetEmail);
+                localStorage.removeItem('currentUserEmail');
+                window.location.href = "dashboard.html";
+            }
+        });
+    </script>
+</body>
+</html>
